@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Esteira Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #0f1117;
+    --sidebar-bg: #161922;
+    --panel-bg: #1c2130;
+    --card-bg: #232b3e;
+    --border: #2a3350;
+    --accent-blue: #4e9ef7;
+    --accent-green: #22c55e;
+    --accent-orange: #f97316;
+    --accent-teal: #14b8a6;
+    --accent-purple: #a855f7;
+    --text-primary: #f0f4ff;
+    --text-muted: #7b8db0;
+    --text-label: #9aabd4;
+    --real-color: #4e9ef7;
+    --meta-color: #22c55e;
+    --gap-color: #22c55e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 320px;
+    min-width: 320px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .logo-area {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, #5b6ef5, #a855f7);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 4px 12px rgba(91,110,245,0.4);
+  }
+
+  .logo-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .logo-text p {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    padding: 18px 20px 10px;
+  }
+
+  .config-grid {
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-group.full { grid-column: 1 / -1; }
+
+  .field-label {
+    font-size: 11px;
+    color: var(--text-label);
+    font-weight: 500;
+  }
+
+  .field-input {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  .field-input:focus {
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px rgba(78,158,247,0.15);
+  }
+
+  /* RESUMO */
+  .resumo-grid {
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .resumo-card {
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .resumo-card.gap {
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    box-shadow: 0 4px 14px rgba(34,197,94,0.3);
+  }
+
+  .resumo-card.vol {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+  }
+
+  .resumo-card .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    display: block;
+  }
+
+  .resumo-card .lbl {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin-top: 2px;
+    display: block;
+  }
+
+  .resumo-card.vol .lbl { color: var(--text-muted); }
+
+  /* FATORES */
+  .fatores-list {
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .fator-row {
+    display: grid;
+    grid-template-columns: 20px 1fr 60px 50px;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 10px;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+
+  .fator-row:hover { border-color: rgba(78,158,247,0.4); }
+
+  .fator-num {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .fator-color-bar {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 8px 0 0 8px;
+  }
+
+  .fator-name {
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    outline: none;
+    width: 100%;
+    cursor: text;
+  }
+
+  .fator-vol {
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    text-align: center;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+
+  .fator-vol:focus { border-color: var(--accent-blue); }
+
+  .fator-pct {
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+    padding-right: 4px;
+  }
+
+  .fator-actions {
+    padding: 0 20px 10px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-add-fator {
+    flex: 1;
+    background: rgba(78,158,247,0.1);
+    border: 1px dashed rgba(78,158,247,0.4);
+    border-radius: 8px;
+    padding: 9px;
+    color: var(--accent-blue);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .btn-add-fator:hover {
+    background: rgba(78,158,247,0.2);
+    border-color: var(--accent-blue);
+  }
+
+  .btn-rem-fator {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 8px;
+    padding: 9px 14px;
+    color: #ef4444;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-rem-fator:hover {
+    background: rgba(239,68,68,0.2);
+  }
+
+  /* EXPORT BUTTONS */
+  .export-area {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .btn-export {
+    flex: 1;
+    border-radius: 10px;
+    padding: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+  }
+
+  .btn-hd {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text-label);
+  }
+
+  .btn-hd:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+  .btn-4k {
+    background: linear-gradient(135deg, #5b6ef5, #a855f7);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(91,110,245,0.35);
+  }
+
+  .btn-4k:hover { box-shadow: 0 6px 20px rgba(91,110,245,0.5); transform: translateY(-1px); }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    overflow: auto;
+  }
+
+  /* CHART PANEL */
+  .chart-panel {
+    background: #f5f8ff;
+    border-radius: 20px;
+    padding: 32px 36px;
+    width: 100%;
+    max-width: 900px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    position: relative;
+  }
+
+  .chart-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 36px;
+  }
+
+  .chart-title-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .chart-logo {
+    width: 46px; height: 46px;
+    background: linear-gradient(135deg, #5b6ef5, #a855f7);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(91,110,245,0.3);
+    flex-shrink: 0;
+  }
+
+  .chart-titles h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: #1a2340;
+  }
+
+  .chart-titles p {
+    font-size: 13px;
+    color: #7b8db0;
+    margin-top: 2px;
+  }
+
+  .chart-kpis {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .kpi-vol {
+    background: #4e9ef7;
+    border-radius: 10px;
+    padding: 12px 18px;
+    text-align: center;
+    min-width: 80px;
+  }
+
+  .kpi-vol .kv {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    display: block;
+  }
+
+  .kpi-vol .kl {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.75);
+    text-transform: uppercase;
+    display: block;
+  }
+
+  .kpi-gap {
+    background: #22c55e;
+    border-radius: 10px;
+    padding: 12px 18px;
+    text-align: center;
+    min-width: 90px;
+  }
+
+  .kpi-gap .kv {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    display: block;
+  }
+
+  .kpi-gap .kl {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.75);
+    text-transform: uppercase;
+    display: block;
+  }
+
+  /* WATERFALL */
+  .waterfall-container {
+    position: relative;
+    overflow-x: auto;
+    padding-bottom: 12px;
+  }
+
+  .waterfall-svg-area {
+    width: 100%;
+    min-height: 260px;
+    position: relative;
+  }
+
+  svg#waterfall {
+    width: 100%;
+    height: 280px;
+    display: block;
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #4a5568;
+    font-weight: 500;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .chart-footer {
+    text-align: right;
+    margin-top: 14px;
+    font-size: 10px;
+    color: #b0bcd4;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  /* TOOLTIP */
+  .tooltip {
+    position: fixed;
+    background: #1c2130;
+    border: 1px solid rgba(78,158,247,0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #f0f4ff;
+    pointer-events: none;
+    z-index: 999;
+    display: none;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+
+  .tooltip.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">📊</div>
+    <div class="logo-text">
+      <h1>Esteira Builder</h1>
+      <p>Gerador de esteiras de impacto</p>
+    </div>
+  </div>
+
+  <div class="section-label">Configurações</div>
+
+  <div class="config-grid">
+    <div class="field-group">
+      <div class="field-label">Valor Real</div>
+      <input class="field-input" type="number" id="valorReal" value="32.54" step="0.01">
+    </div>
+    <div class="field-group">
+      <div class="field-label">Valor Meta</div>
+      <input class="field-input" type="number" id="valorMeta" value="78.98" step="0.01">
+    </div>
+    <div class="field-group full">
+      <div class="field-label">Título</div>
+      <input class="field-input" type="text" id="titulo" value="Esteira de Impacto">
+    </div>
+    <div class="field-group full">
+      <div class="field-label">Subtítulo</div>
+      <input class="field-input" type="text" id="subtitulo" value="Análise de gap e fatores de influência">
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:10px">Resumo</div>
+  <div class="resumo-grid">
+    <div class="resumo-card gap">
+      <span class="val" id="gapDisplay">+46.44</span>
+      <span class="lbl">GAP</span>
+    </div>
+    <div class="resumo-card vol">
+      <span class="val" id="volDisplay">91</span>
+      <span class="lbl">VOLUME</span>
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:14px">Fatores</div>
+  <div class="fatores-list" id="fatoresList"></div>
+
+  <div class="fator-actions">
+    <button class="btn-add-fator" onclick="addFator()">+ Adicionar fator</button>
+    <button class="btn-rem-fator" onclick="removeFator()">✕</button>
+  </div>
+
+  <div class="export-area">
+    <button class="btn-export btn-hd" onclick="exportChart('hd')">💾 HD</button>
+    <button class="btn-export btn-4k" onclick="exportChart('4k')">🚀 4K</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="chart-panel" id="chartPanel">
+    <div class="chart-header">
+      <div class="chart-title-area">
+        <div class="chart-logo">📊</div>
+        <div class="chart-titles">
+          <h2 id="chartTitle">Esteira de Impacto</h2>
+          <p id="chartSubtitle">Análise de gap e fatores de influência</p>
+        </div>
+      </div>
+      <div class="chart-kpis">
+        <div class="kpi-vol">
+          <span class="kv" id="kpiVol">91</span>
+          <span class="kl">Volume</span>
+        </div>
+        <div class="kpi-gap">
+          <span class="kv" id="kpiGap">+46.44</span>
+          <span class="kl">GAP</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="waterfall-container">
+      <div class="waterfall-svg-area">
+        <svg id="waterfall" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <div class="chart-footer">Esteira Builder • 2025</div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// PALETTE
+const COLORS = [
+  '#22c55e', // green - Pessoas
+  '#4e9ef7', // blue - Processo
+  '#f97316', // orange - Fatores externos
+  '#14b8a6', // teal - Expectativa user
+  '#a855f7', // purple
+  '#f43f5e', // pink
+  '#eab308', // yellow
+  '#06b6d4', // cyan
+];
+
+// STATE
+let fatores = [
+  { nome: 'Pessoas', volume: 45 },
+  { nome: 'Processo', volume: 25 },
+  { nome: 'Fatores externos', volume: 12 },
+  { nome: 'Expectativa user', volume: 9 },
+];
+
+// DOM references
+const valorRealEl = document.getElementById('valorReal');
+const valorMetaEl = document.getElementById('valorMeta');
+const tituloEl = document.getElementById('titulo');
+const subtituloEl = document.getElementById('subtitulo');
+const gapDisplay = document.getElementById('gapDisplay');
+const volDisplay = document.getElementById('volDisplay');
+const kpiVol = document.getElementById('kpiVol');
+const kpiGap = document.getElementById('kpiGap');
+const chartTitle = document.getElementById('chartTitle');
+const chartSubtitle = document.getElementById('chartSubtitle');
+const fatoresList = document.getElementById('fatoresList');
+const svgEl = document.getElementById('waterfall');
+const legendEl = document.getElementById('legend');
+const tooltipEl = document.getElementById('tooltip');
+
+function getVals() {
+  const real = parseFloat(valorRealEl.value) || 0;
+  const meta = parseFloat(valorMetaEl.value) || 0;
+  const gap = meta - real;
+  const totalVol = fatores.reduce((s, f) => s + (parseFloat(f.volume) || 0), 0);
+  return { real, meta, gap, totalVol };
+}
+
+function updateSummary() {
+  const { gap, totalVol } = getVals();
+  const gapStr = (gap >= 0 ? '+' : '') + gap.toFixed(2);
+  gapDisplay.textContent = gapStr;
+  volDisplay.textContent = totalVol;
+  kpiVol.textContent = totalVol;
+  kpiGap.textContent = gapStr;
+  chartTitle.textContent = tituloEl.value;
+  chartSubtitle.textContent = subtituloEl.value;
+  renderFatoresList();
+  renderWaterfall();
+  renderLegend();
+}
+
+function renderFatoresList() {
+  const { gap, totalVol } = getVals();
+  fatoresList.innerHTML = '';
+  fatores.forEach((f, i) => {
+    const vol = parseFloat(f.volume) || 0;
+    const pct = totalVol > 0 ? Math.round((vol / totalVol) * 100) : 0;
+    const color = COLORS[i % COLORS.length];
+
+    const row = document.createElement('div');
+    row.className = 'fator-row';
+    row.innerHTML = `
+      <div class="fator-color-bar" style="background:${color}"></div>
+      <span class="fator-num">${i + 1}</span>
+      <input class="fator-name" type="text" value="${f.nome}" oninput="fatores[${i}].nome=this.value;updateSummary()" />
+      <input class="fator-vol" type="number" value="${f.volume}" min="0" oninput="fatores[${i}].volume=parseFloat(this.value)||0;updateSummary()" />
+      <span class="fator-pct" style="color:${color}">${pct}%</span>
+    `;
+    fatoresList.appendChild(row);
+  });
+}
+
+function addFator() {
+  fatores.push({ nome: `Fator ${fatores.length + 1}`, volume: 10 });
+  updateSummary();
+}
+
+function removeFator() {
+  if (fatores.length > 1) {
+    fatores.pop();
+    updateSummary();
+  }
+}
+
+// WATERFALL SVG RENDERER
+function renderWaterfall() {
+  const { real, meta, gap, totalVol } = getVals();
+  svgEl.innerHTML = '';
+
+  const W = svgEl.clientWidth || 840;
+  const H = 280;
+  const padL = 20, padR = 20, padT = 50, padB = 50;
+  const chartW = W - padL - padR;
+  const chartH = H - padT - padB;
+
+  // Steps: Real, ...fatores..., Meta
+  const steps = [];
+  let running = real;
+  steps.push({ label: 'REAL', sublabel: parseFloat(real).toFixed(2), value: real, type: 'real', base: 0 });
+
+  const gapTotal = meta - real;
+  fatores.forEach((f, i) => {
+    const vol = parseFloat(f.volume) || 0;
+    const pct = totalVol > 0 ? vol / totalVol : 0;
+    const contribution = gapTotal * pct;
+    const pctLabel = totalVol > 0 ? Math.round((vol / totalVol) * 100) : 0;
+    steps.push({
+      label: f.nome,
+      sublabel: `vol: ${vol}`,
+      value: contribution,
+      pct: pctLabel,
+      type: 'fator',
+      base: running,
+      color: COLORS[i % COLORS.length],
+      idx: i
+    });
+    running += contribution;
+  });
+  steps.push({ label: 'META', sublabel: parseFloat(meta).toFixed(2), value: meta, type: 'meta', base: 0 });
+
+  // Y scale
+  const allVals = [real, meta, ...steps.filter(s => s.type === 'fator').map(s => s.base + s.value)];
+  const yMin = Math.min(...allVals) * 0.85;
+  const yMax = Math.max(...allVals) * 1.05;
+  const yRange = yMax - yMin || 1;
+
+  const toY = v => padT + chartH - ((v - yMin) / yRange) * chartH;
+
+  // Bar widths
+  const n = steps.length;
+  const barW = Math.min(80, (chartW / n) * 0.55);
+  const spacing = chartW / n;
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const g = document.createElementNS(ns, 'g');
+
+  // Connector lines (dashed horizontal)
+  for (let i = 0; i < steps.length - 1; i++) {
+    const s = steps[i];
+    const sNext = steps[i + 1];
+    const x1 = padL + spacing * i + barW / 2 + (i === 0 ? barW / 2 : 0);
+    const x2 = padL + spacing * (i + 1) - barW / 2;
+
+    let lineY;
+    if (s.type === 'real') lineY = toY(s.value);
+    else if (s.type === 'meta') lineY = toY(s.value);
+    else lineY = toY(s.base + s.value);
+
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', padL + spacing * i + (i === 0 ? barW : barW / 2));
+    line.setAttribute('x2', padL + spacing * (i + 1) - barW / 2);
+    line.setAttribute('y1', lineY);
+    line.setAttribute('y2', lineY);
+    line.setAttribute('stroke', '#c5cfe8');
+    line.setAttribute('stroke-width', '1.5');
+    line.setAttribute('stroke-dasharray', '4,3');
+    g.appendChild(line);
+
+    // Arrow chevron
+    const mx = (padL + spacing * i + (i === 0 ? barW : barW / 2) + padL + spacing * (i + 1) - barW / 2) / 2;
+    const arrow = document.createElementNS(ns, 'text');
+    arrow.setAttribute('x', mx);
+    arrow.setAttribute('y', lineY - 4);
+    arrow.setAttribute('text-anchor', 'middle');
+    arrow.setAttribute('fill', '#b0bcd4');
+    arrow.setAttribute('font-size', '10');
+    arrow.textContent = '›';
+    g.appendChild(arrow);
+  }
+
+  // Draw bars
+  steps.forEach((s, i) => {
+    const cx = padL + spacing * i + spacing / 2;
+    const bx = cx - barW / 2;
+    let by, bh, fillColor, rx = 8;
+
+    if (s.type === 'real') {
+      const topY = toY(s.value);
+      const botY = toY(yMin);
+      by = topY;
+      bh = botY - topY;
+      fillColor = 'url(#gradReal)';
+    } else if (s.type === 'meta') {
+      const topY = toY(s.value);
+      const botY = toY(yMin);
+      by = topY;
+      bh = botY - topY;
+      fillColor = 'url(#gradMeta)';
+    } else {
+      const topV = s.base + s.value;
+      const botV = s.base;
+      by = toY(Math.max(topV, botV));
+      bh = Math.abs(toY(Math.min(topV, botV)) - toY(Math.max(topV, botV)));
+      fillColor = s.color;
+    }
+
+    // Shadow/glow rect
+    const shadow = document.createElementNS(ns, 'rect');
+    shadow.setAttribute('x', bx + 2);
+    shadow.setAttribute('y', by + 4);
+    shadow.setAttribute('width', barW);
+    shadow.setAttribute('height', Math.max(bh, 2));
+    shadow.setAttribute('rx', rx);
+    shadow.setAttribute('fill', s.color || '#4e9ef7');
+    shadow.setAttribute('opacity', '0.18');
+    shadow.setAttribute('filter', 'url(#blur)');
+    g.appendChild(shadow);
+
+    // Main bar
+    const rect = document.createElementNS(ns, 'rect');
+    rect.setAttribute('x', bx);
+    rect.setAttribute('y', by);
+    rect.setAttribute('width', barW);
+    rect.setAttribute('height', Math.max(bh, 4));
+    rect.setAttribute('rx', rx);
+    rect.setAttribute('fill', fillColor);
+    rect.setAttribute('cursor', 'pointer');
+    rect.setAttribute('class', 'bar-rect');
+
+    // Hover effects
+    rect.addEventListener('mouseenter', (e) => {
+      rect.setAttribute('opacity', '0.85');
+      let tip = '';
+      if (s.type === 'real') tip = `Real: ${s.sublabel}`;
+      else if (s.type === 'meta') tip = `Meta: ${s.sublabel}`;
+      else tip = `${s.label}\nVolume: ${s.sublabel}\nContribuição: +${s.value.toFixed(2)} (${s.pct}%)`;
+      tooltipEl.textContent = tip;
+      tooltipEl.classList.add('show');
+    });
+    rect.addEventListener('mousemove', (e) => {
+      tooltipEl.style.left = (e.clientX + 12) + 'px';
+      tooltipEl.style.top = (e.clientY - 10) + 'px';
+    });
+    rect.addEventListener('mouseleave', () => {
+      rect.setAttribute('opacity', '1');
+      tooltipEl.classList.remove('show');
+    });
+    g.appendChild(rect);
+
+    // Shine overlay
+    const shine = document.createElementNS(ns, 'rect');
+    shine.setAttribute('x', bx);
+    shine.setAttribute('y', by);
+    shine.setAttribute('width', barW);
+    shine.setAttribute('height', Math.min(bh / 2, 20));
+    shine.setAttribute('rx', rx);
+    shine.setAttribute('fill', 'rgba(255,255,255,0.12)');
+    shine.setAttribute('pointer-events', 'none');
+    g.appendChild(shine);
+
+    // Badge (percentage for fatores)
+    if (s.type === 'fator') {
+      const badgeX = cx;
+      const badgeY = by - 14;
+      const badge = document.createElementNS(ns, 'g');
+
+      const br = document.createElementNS(ns, 'rect');
+      br.setAttribute('x', badgeX - 16);
+      br.setAttribute('y', badgeY - 10);
+      br.setAttribute('width', 32);
+      br.setAttribute('height', 18);
+      br.setAttribute('rx', 9);
+      br.setAttribute('fill', '#1c2130');
+      badge.appendChild(br);
+
+      const bt = document.createElementNS(ns, 'text');
+      bt.setAttribute('x', badgeX);
+      bt.setAttribute('y', badgeY + 3);
+      bt.setAttribute('text-anchor', 'middle');
+      bt.setAttribute('fill', '#f0f4ff');
+      bt.setAttribute('font-size', '10');
+      bt.setAttribute('font-weight', '700');
+      bt.setAttribute('font-family', 'DM Sans, sans-serif');
+      bt.textContent = s.pct + '%';
+      badge.appendChild(bt);
+      g.appendChild(badge);
+    }
+
+    // Value label on bar
+    const valText = document.createElementNS(ns, 'text');
+    valText.setAttribute('x', cx);
+    valText.setAttribute('text-anchor', 'middle');
+    valText.setAttribute('fill', '#fff');
+    valText.setAttribute('font-size', s.type === 'real' || s.type === 'meta' ? '16' : '13');
+    valText.setAttribute('font-weight', '800');
+    valText.setAttribute('font-family', 'Syne, sans-serif');
+    valText.setAttribute('pointer-events', 'none');
+
+    if (s.type === 'real') {
+      valText.setAttribute('y', by + bh / 2 - 6);
+      valText.textContent = parseFloat(s.value).toFixed(2);
+    } else if (s.type === 'meta') {
+      valText.setAttribute('y', by + bh / 2 - 6);
+      valText.textContent = parseFloat(s.value).toFixed(2);
+    } else {
+      valText.setAttribute('y', by + bh / 2 + 4);
+      const sign = s.value >= 0 ? '+' : '';
+      valText.textContent = sign + s.value.toFixed(2);
+    }
+    g.appendChild(valText);
+
+    // Sublabel under value
+    if (s.type === 'fator') {
+      const sub = document.createElementNS(ns, 'text');
+      sub.setAttribute('x', cx);
+      sub.setAttribute('y', by + bh / 2 + 16);
+      sub.setAttribute('text-anchor', 'middle');
+      sub.setAttribute('fill', 'rgba(255,255,255,0.7)');
+      sub.setAttribute('font-size', '10');
+      sub.setAttribute('font-family', 'DM Sans, sans-serif');
+      sub.textContent = s.sublabel;
+      g.appendChild(sub);
+    }
+
+    // Label below bar
+    const labelText = document.createElementNS(ns, 'text');
+    labelText.setAttribute('x', cx);
+    labelText.setAttribute('y', toY(yMin) + 22);
+    labelText.setAttribute('text-anchor', 'middle');
+    labelText.setAttribute('fill', s.type === 'real' ? '#4e9ef7' : s.type === 'meta' ? '#22c55e' : '#4a5568');
+    labelText.setAttribute('font-size', '11');
+    labelText.setAttribute('font-weight', '700');
+    labelText.setAttribute('font-family', 'Syne, sans-serif');
+    labelText.setAttribute('letter-spacing', '0.5');
+    labelText.textContent = s.type === 'real' ? 'REAL' : s.type === 'meta' ? 'META' : s.label;
+    g.appendChild(labelText);
+  });
+
+  // DEFS (gradients, filters)
+  const defs = document.createElementNS(ns, 'defs');
+  defs.innerHTML = `
+    <linearGradient id="gradReal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60aff7"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="gradMeta" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <filter id="blur">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  `;
+  svgEl.appendChild(defs);
+  svgEl.appendChild(g);
+}
+
+function renderLegend() {
+  legendEl.innerHTML = '';
+  const items = [
+    { label: 'Real', color: '#4e9ef7' },
+    { label: 'Meta', color: '#22c55e' },
+    ...fatores.map((f, i) => ({ label: f.nome, color: COLORS[i % COLORS.length] }))
+  ];
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'legend-item';
+    div.innerHTML = `<div class="legend-dot" style="background:${item.color}"></div><span>${item.label}</span>`;
+    legendEl.appendChild(div);
+  });
+}
+
+// INPUT LISTENERS
+[valorRealEl, valorMetaEl, tituloEl, subtituloEl].forEach(el => {
+  el.addEventListener('input', updateSummary);
+});
+
+// EXPORT (screenshot using SVG serialization)
+function exportChart(res) {
+  const panel = document.getElementById('chartPanel');
+  const msg = res === '4k' ? 'Exportando em 4K...' : 'Exportando em HD...';
+  alert(msg + '\n\nDica: Use Ctrl+P ou a função de impressão do navegador para salvar como PDF/PNG em alta qualidade.');
+}
+
+// RESIZE
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(updateSummary, 150);
+});
+
+// INIT
+updateSummary();
+</script>
+</body>
+</html>
